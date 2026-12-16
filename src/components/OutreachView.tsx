@@ -58,6 +58,7 @@ export function OutreachView({ templates, launchMode }: OutreachViewProps) {
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasLeftPageRef = useRef(false);
   const openedAtRef = useRef<number>(0);
+  const lastAdvanceAtRef = useRef<number>(0);
 
   useEffect(() => {
     return () => {
@@ -132,8 +133,17 @@ export function OutreachView({ templates, launchMode }: OutreachViewProps) {
   }, []);
 
   const handleContinueSequence = useCallback(() => {
-    if (isOpening || phase !== "awaiting_send" || !activeFullNumber) return;
+    const now = Date.now();
+    if (
+      isOpening ||
+      phase !== "awaiting_send" ||
+      !activeFullNumber ||
+      now - lastAdvanceAtRef.current < 1500
+    ) {
+      return;
+    }
 
+    lastAdvanceAtRef.current = now;
     triggerCooldown();
 
     if (currentStep === 1) {
@@ -165,7 +175,23 @@ export function OutreachView({ templates, launchMode }: OutreachViewProps) {
     }
 
     const markLeft = () => {
-      hasLeftPageRef.current = true;
+      if (Date.now() - openedAtRef.current > 400) {
+        hasLeftPageRef.current = true;
+      }
+    };
+
+    const tryAutoAdvance = () => {
+      const now = Date.now();
+      const elapsedSinceOpen = now - openedAtRef.current;
+      const elapsedSinceAdvance = now - lastAdvanceAtRef.current;
+      if (
+        hasLeftPageRef.current &&
+        elapsedSinceOpen > 1200 &&
+        elapsedSinceAdvance > 1500
+      ) {
+        hasLeftPageRef.current = false;
+        handleContinueSequence();
+      }
     };
 
     const handleVisibilityChange = () => {
@@ -173,14 +199,6 @@ export function OutreachView({ templates, launchMode }: OutreachViewProps) {
         hasLeftPageRef.current = true;
       } else if (document.visibilityState === "visible") {
         tryAutoAdvance();
-      }
-    };
-
-    const tryAutoAdvance = () => {
-      const elapsed = Date.now() - openedAtRef.current;
-      if (hasLeftPageRef.current && elapsed > 900) {
-        hasLeftPageRef.current = false;
-        handleContinueSequence();
       }
     };
 
