@@ -50,7 +50,7 @@ export function OutreachView({ templates, launchMode }: OutreachViewProps) {
   );
   const [copiedStep, setCopiedStep] = useState<StepNumber | null>(null);
   const [isOpening, setIsOpening] = useState(false);
-  const [autoAdvance, setAutoAdvance] = useState(true);
+  const [autoAdvance, setAutoAdvance] = useState(false);
 
   const brandInputRef = useRef<HTMLInputElement>(null);
   const phoneInputRef = useRef<HTMLInputElement>(null);
